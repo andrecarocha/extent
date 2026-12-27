@@ -1,0 +1,16 @@
+{
+  "name": "extent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A playable ringing room for English change ringing, in one HTML file",
+  "type": "module",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node --test test/engine.test.js",
+    "test:browser": "node build.js && node test/browser.mjs",
+    "find-extents": "node test/find-extents.js"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

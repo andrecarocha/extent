@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extent: a ringing room</title>
+<style>:root{--paper:#f5f7f6;--sheet:#fff;--ink:#18222d;--soft:#5a6875;--rule:#d3dadb;--empty:#e3e8e8;--blue:#1c4fd6;--red:#cf2e2b;--lo:#a9c3f5;--hi:#0f2c80;--wool:#f4efe6;--rope:#a98f66;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--paper:#10161d;--sheet:#161e27;--ink:#e6ecef;--soft:#98a6b2;--rule:#2b3743;--empty:#222d38;--blue:#7ba2ff;--red:#ff6d64;--lo:#2f4f9c;--hi:#b9ceff;--wool:#ece5d8;--rope:#8d7a5a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;word-spacing:.09em;background:var(--paper);color:var(--ink);font:16px/1.5 "Gill Sans","Gill Sans MT",Optima,Candara,"Trebuchet MS",sans-serif}
+header,main,footer{max-width:1240px;margin:0 auto;padding:0 28px}
+header{display:flex;align-items:baseline;gap:28px;padding-top:26px;padding-bottom:18px}
+h1{font-size:44px;line-height:1;margin:0;font-weight:600;letter-spacing:-.01em}
+header p{margin:0;max-width:60ch;color:var(--soft);text-wrap:pretty}
+h2{font-size:18px;margin:0 0 4px;font-weight:600}
+main{display:grid;grid-template-columns:minmax(300px,1fr) 300px minmax(320px,1.05fr);grid-template-areas:"controls sheet board" "tower sheet board" "calling calling calling";gap:22px 32px;grid-template-rows:auto 1fr auto}
+.controls{grid-area:controls;display:grid;gap:14px}.tower{grid-area:tower}.sheet{grid-area:sheet}.board{grid-area:board}.calling{grid-area:calling}
+main>section{min-width:0}
+.field{display:block}.field>span{display:block;color:var(--soft);font-size:15px;margin-bottom:4px}
+select,button{font:inherit;color:inherit;background:var(--sheet);border:1px solid var(--rule);border-radius:4px;min-height:44px;padding:0 14px}
+select{width:100%}button{cursor:pointer}button:hover:not(:disabled){border-color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);min-width:92px}
+[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--sheet)}
+input[type=range]{width:100%;accent-color:var(--blue);height:28px;margin:0}
+.seg{display:flex}.seg button{flex:1;padding:0;border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:4px 0 0 4px;margin:0}.seg button:last-child{border-radius:0 4px 4px 0}
+#ropes{display:flex;height:290px;overflow:hidden;border-bottom:1px solid var(--rule)}
+.rope{flex:1;position:relative;border:0;border-radius:0;background:none;padding:0;min-width:0;height:100%;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.rope .pull{position:absolute;left:0;right:0;top:-220px;height:640px;will-change:transform}
+.rope .pull::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--rope)}
+.rope .sally{position:absolute;left:50%;top:340px;width:15px;height:96px;margin-left:-7.5px;border-radius:7px;background:repeating-linear-gradient(-28deg,var(--c1) 0 9px,var(--wool) 9px 16px,var(--c2) 16px 25px);--c1:#7d8a95;--c2:#4d5a66}
+.rope.treble .sally{--c1:var(--red);--c2:var(--red)}.rope.mine .sally{--c1:var(--blue);--c2:var(--blue);width:19px;margin-left:-9.5px}
+.rope b{position:absolute;bottom:0;padding-bottom:4px!important;left:0;right:0;text-align:center;font-weight:600;background:var(--paper);padding:0 6px;line-height:1.3}
+.rope.mine b{color:var(--blue)}.rope.treble b{color:var(--red)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.actions p{flex-basis:100%;margin:4px 0 0;min-height:3em;color:var(--soft)}
+#scroller{height:566px;overflow-y:auto;background:var(--sheet);border:1px solid var(--rule);border-radius:4px}
+#spacer{position:relative}#line{position:sticky;top:0;display:block}
+.boardhead{display:flex;justify-content:space-between;gap:12px;align-items:baseline;min-height:36px;flex-wrap:wrap}
+.boardhead strong{font-size:24px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}.boardhead span{color:var(--soft);font-variant-numeric:tabular-nums}
+#cells{display:block;width:100%;touch-action:pan-y}
+#proof{margin:10px 0 0;min-height:3em}#proof.false{color:var(--red)}
+.calling{border-top:1px solid var(--rule);padding-top:18px}
+.callhead{display:flex;gap:20px;align-items:baseline}.callhead p{margin:0;color:var(--soft)}
+#calls{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 12px;max-height:200px;overflow-y:auto;padding:4px;margin-left:-4px}
+#calls button{min-width:44px;padding:0;color:var(--soft)}#calls button.B,#calls button.S{color:var(--sheet);background:var(--blue);border-color:var(--blue)}#calls button.S{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+#calls button.now{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--red)}
+.callactions{display:flex;flex-wrap:wrap;gap:8px}
+footer{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 32px;padding-top:34px;padding-bottom:44px}
+footer p{margin:0;color:var(--soft);max-width:46ch;text-wrap:pretty}.src{grid-column:1/-1;max-width:none;font-size:15px}
+@media(max-width:1040px){main{grid-template-columns:1fr 1fr;grid-template-areas:"controls sheet" "tower sheet" "board board" "calling calling"}#cells{max-width:520px}}
+@media(max-width:700px){header,main,footer{padding-left:16px;padding-right:16px}header{display:block;padding-top:18px}h1{margin-bottom:8px;font-size:38px}
+main{grid-template-columns:1fr;grid-template-areas:"controls" "tower" "sheet" "board" "calling";grid-template-rows:none;gap:20px}#ropes{height:210px}.rope .pull{top:-270px}#scroller{height:380px}
+.actions button{flex:1 1 30%;padding:0 8px}.callhead{display:block}.callactions button{flex:1 1 40%}.callactions #whole{flex-basis:100%}footer{grid-template-columns:1fr}}
+#record{margin:-6px 0 0;color:var(--soft);font-size:15px}
+.cellbox{position:relative}#spot{position:absolute;left:0;top:0;outline:3px solid var(--red);outline-offset:1px;pointer-events:none;min-width:4px;min-height:4px}#calls .unrung{opacity:.4}
+.rope:focus-visible{outline-offset:-3px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Extent</h1>
+  <p>Six bells can be rung in 720 orders. Change ringers try to get through them without ever repeating one, from memory.</p>
+</header>
+
+<main>
+  <section class="controls" aria-label="What to ring">
+    <label class="field"><span>Method</span><select id="method"></select></label>
+    <p id="record"></p>
+    <div class="field"><span id="bellLabel">Blue line follows</span><div id="bells" class="seg" role="group" aria-labelledby="bellLabel"></div></div>
+    <label class="field"><span>Speed <output id="speedOut"></output></span><input id="speed" type="range" min="0" max="100" value="38"></label>
+  </section>
+
+  <section class="tower" aria-label="Ropes">
+    <div id="ropes"></div>
+    <div class="actions">
+      <button id="play" class="primary">Ring</button>
+      <button id="take" aria-pressed="false">Take a rope</button>
+      <button id="fill">Fill the board</button>
+      <p id="status" role="status"></p>
+    </div>
+  </section>
+
+  <section class="sheet" aria-label="The method, row by row">
+    <div id="scroller" tabindex="0" role="group" aria-label="Rows, scrollable"><div id="spacer"><canvas id="line"></canvas></div></div>
+  </section>
+
+  <section class="board" aria-label="Every possible row">
+    <div class="boardhead"><strong id="count"></strong><span id="hover"></span></div>
+    <div class="cellbox"><canvas id="cells" tabindex="0" role="application"></canvas><i id="spot" hidden></i></div>
+    <p id="proof"></p>
+  </section>
+
+  <section class="calling" aria-label="Calling">
+    <div class="callhead">
+      <h2>Calling</h2>
+      <p id="callhelp"></p>
+    </div>
+    <div id="calls"></div>
+    <div class="callactions">
+      <button id="less" aria-label="Remove the last lead">− lead</button>
+      <button id="more" aria-label="Add a plain lead">+ lead</button>
+      <button id="plain">Plain course</button>
+      <button id="compose">Compose one for me</button>
+      <button id="whole">The whole extent</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div><h2>Reading the sheet</h2><p>Each line is one row: every bell sounds once, left to right. Between rows a bell may stay put or swap with a neighbour, because half a tonne of swinging bronze can only be hurried or held a little. The red line is the treble. The blue line is what a ringer memorises.</p></div>
+  <div><h2>Truth</h2><p>Repeat a row and the ringing is false, however well it sounded. The board has one square per possible row, in dictionary order, and fills in as rows are rung, early ones and late ones in different shades. A full board with no red is an extent.</p></div>
+  <div><h2>Calls</h2><p>Left alone, a method comes back to rounds long before the board is full. The conductor shouts “Bob” or “Single” to divert a few bells, usually at the end of a lead. A composition is just where the shouts go.</p></div>
+  <p class="src">Methods, notation and first-peal records: Central Council of Church Bell Ringers method library, 22 December 2026.</p>
+</footer>
+<script>(() => {
+'use strict';
+// Change-ringing engine. Rows are arrays of bell numbers (1-based).
+const fact = n => (n < 2 ? 1 : n * fact(n - 1));
+const rounds = n => Array.from({ length: n }, (_, i) => i + 1);
+
+// "-16-16,12": '-' is a cross, digits are places made, and each
+// comma-separated block is a palindrome turning on its last change.
+function expand(pn) {
+  const out = [];
+  for (const block of pn.split(',')) {
+    const half = block.match(/-|\d+/g);
+    out.push(...half, ...half.slice(0, -1).reverse());
+  }
+  return out;
+}
+
+function change(row, pn) {
+  const next = row.slice();
+  const places = pn === '-' ? [] : [...pn].map(Number);
+  for (let i = 0; i < row.length; ) {
+    if (places.includes(i + 1)) { i++; continue; }
+    if (i + 1 >= row.length || places.includes(i + 2)) throw new Error(`bad change ${pn} on ${row.length}`);
+    next[i] = row[i + 1]; next[i + 1] = row[i]; i += 2;
+  }
+  return next;
+}
+
+// Position of a row among all n! rows in dictionary order.
+function rank(row) {
+  let r = 0;
+  for (let i = 0; i < row.length; i++) {
+    let smaller = 0;
+    for (let j = i + 1; j < row.length; j++) if (row[j] < row[i]) smaller++;
+    r = r * (row.length - i) + smaller;
+  }
+  return r;
+}
+function unrank(r, n) {
+  const digits = [];
+  for (let i = 1; i <= n; i++) { digits.unshift(r % i); r = Math.floor(r / i); }
+  const left = rounds(n);
+  return digits.map(d => left.splice(d, 1)[0]);
+}
+
+const near = n => ({
+  5: { B: ['145'], S: ['123'] }, 6: { B: ['14'], S: ['1234'] },
+  7: { B: ['147'], S: ['12347'] }, 8: { B: ['14'], S: ['1234'] },
+}[n]);
+const grandsire = { B: ['3', '1'], S: ['3', '123'] };
+
+const METHODS = [
+  { name: 'Plain Bob Doubles', stage: 5, pn: '5.1.5.1.5,125' },
+  { name: 'Grandsire Doubles', stage: 5, pn: '3,1.5.1.5.1', calls: grandsire, slots: [8] },
+  { name: 'Stedman Doubles', stage: 5, pn: '3.1.5.3.1.3,1', calls: { S: ['345'] }, slots: [2, 8] },
+  { name: 'Plain Bob Minor', stage: 6, pn: '-16-16-16,12' },
+  { name: "St Clement's College Bob Minor", stage: 6, pn: '-16-36-36,12' },
+  { name: 'Kent Treble Bob Minor', stage: 6, pn: '34-34.16-12-16-12-16,16' },
+  { name: 'Cambridge Surprise Minor', stage: 6, pn: '-36-14-12-36-14-56,12' },
+  { name: 'London Surprise Minor', stage: 6, pn: '36-36.14-12-36.14-14.36,12' },
+  { name: 'Plain Bob Triples', stage: 7, pn: '7.1.7.1.7.1.7,127' },
+  { name: 'Grandsire Triples', stage: 7, pn: '3,1.7.1.7.1.7.1', calls: grandsire, slots: [12] },
+  { name: 'Stedman Triples', stage: 7, pn: '3.1.7.3.1.3,1', calls: { B: ['5'], S: ['567'] }, slots: [2, 8] },
+  { name: 'Plain Bob Major', stage: 8, pn: '-18-18-18-18,12' },
+  { name: 'Double Norwich Court Bob Major', stage: 8, pn: '-14-36-58-18,18' },
+  { name: 'Cambridge Surprise Major', stage: 8, pn: '-38-14-1258-36-14-58-16-78,12' },
+  { name: 'Bristol Surprise Major', stage: 8, pn: '-58-14.58-58.36.14-14.58-14-18,18' },
+].map(m => {
+  const lead = expand(m.pn);
+  return { ...m, lead, calls: m.calls || near(m.stage), slots: m.slots || [lead.length - 1] };
+});
+
+// Ring a calling (one letter per calling place: P, B or S), repeating it until
+// rounds comes back. A repeated pattern is a permutation, so it always does.
+function ring(method, calling, { limit = Infinity, stopWhenFalse = false } = {}) {
+  const n = method.stage, seen = new Int32Array(fact(n)).fill(-1), home = rank(rounds(n));
+  const rows = [rounds(n)], ranks = [home], marks = [];
+  let repeats = 0, first = null, c = 0, complete = false;
+  seen[home] = 0;
+  outer: while (rows.length <= limit) {
+    const pns = method.lead.slice();
+    const start = rows.length - 1;
+    marks.push({ at: start, type: 'lead' });
+    for (const slot of method.slots) {
+      const letter = calling[c++ % calling.length];
+      if (letter === 'P') continue;
+      if (!method.calls[letter]) throw new Error(`${method.name} has no ${letter}`);
+      method.calls[letter].forEach((p, i) => { pns[slot + i] = p; });
+      marks.push({ at: start + slot, type: letter });
+    }
+    for (const p of pns) {
+      const row = change(rows[rows.length - 1], p), k = rank(row);
+      rows.push(row); ranks.push(k);
+      if (k === home) { complete = true; break outer; }
+      if (seen[k] >= 0) {
+        repeats++;
+        first = first || { row, at: rows.length - 1, earlier: seen[k] };
+        if (stopWhenFalse) break outer;
+      } else seen[k] = rows.length - 1;
+    }
+  }
+  const last = rows.length - 1;
+  return {
+    rows, ranks, marks: marks.filter(m => m.at < last), changes: last, complete,
+    repeats, first, true: complete && repeats === 0, extent: fact(n),
+  };
+}
+
+// Random hunt for a true touch longer than the plain course.
+function compose(method, { ms = 700, now = () => Date.now(), random = Math.random } = {}) {
+  const letters = ['P', 'P', ...Object.keys(method.calls)], t0 = now();
+  let best = null;
+  while (now() - t0 < ms) {
+    const len = 2 + Math.floor(random() * 11);
+    const calling = Array.from({ length: len }, () => letters[Math.floor(random() * letters.length)]).join('');
+    if (!/[BS]/.test(calling)) continue;
+    const t = ring(method, calling, { limit: 6000, stopWhenFalse: true });
+    if (t.true && (!best || t.changes > best.changes)) best = { calling, changes: t.changes };
+    if (best && best.changes === fact(method.stage)) break;
+  }
+  return best;
+}
+
+
+// Full extents found by test/find-extents.js; every one is re-proved in the tests.
+const EXTENTS = {
+  'Plain Bob Doubles': 'SPPP',
+  'Grandsire Doubles': 'PSPBPB',
+  'Stedman Doubles': 'PSPPPPPPPPPSPPPPPPPP',
+  'Plain Bob Minor': 'PPSSSSPSBP',
+  "St Clement's College Bob Minor": 'SBBBPSBBSB',
+  'Kent Treble Bob Minor': 'BPPPPBPPPB',
+  'Cambridge Surprise Minor': 'BPPPPBPBPP',
+  'London Surprise Minor': 'PPPPBBPPPB',
+  'Plain Bob Triples': 'SPSPBBSBPSBPBBSBBBSPPBPPSBPPSBSPSSBSSSBPPSPBBSBPPBBPSPSBSPSS',
+  'Grandsire Triples': 'BSSBSBPSBBSBPSBSSSBSSSSBPSSPBBPBBPSBBSSBBSPSBBSBPSSPSBPSBPSSSSBBSSBBSSSB',
+};
+const RECORDS = {
+  'Plain Bob Doubles': 'First peal on record: 1782, Anstey.',
+  'Grandsire Doubles': 'First extent on record: 1733, St Botolph without Aldgate, London.',
+  'Stedman Doubles': "First peal on record: Christmas Eve 1851, Blo' Norton, Norfolk.",
+  'Plain Bob Minor': 'First extent on record: 1733, St Benet Fink, London.',
+  "St Clement's College Bob Minor": 'First peal on record: 1919, Gaywood.',
+  'Kent Treble Bob Minor': 'First extent on record, on handbells: 1840, Huddersfield.',
+  'Cambridge Surprise Minor': 'First extent on record: 1734, St Botolph without Bishopsgate, London.',
+  'London Surprise Minor': 'First peal on record: 1919, Killamarsh.',
+  'Plain Bob Triples': 'First peal on record: 1690, St Sepulchre without Newgate, London.',
+  'Grandsire Triples': 'First peal on record: 1715, St Peter Mancroft, Norwich.',
+  'Stedman Triples': 'First peal on record: 1731, St Peter Mancroft, Norwich.',
+  'Plain Bob Major': "First peal on record: 1725, St Bride's, Fleet Street, London.",
+  'Double Norwich Court Bob Major': 'First peal on record: 1741, St Michael Coslany, Norwich.',
+  'Cambridge Surprise Major': 'First peal on record: 1873, Benington, Hertfordshire.',
+  'Bristol Surprise Major': 'First peal on record: 1901, Brighton.',
+};
+
+// A tuned bell: hum, prime, minor-third tierce, quint, nominal and upper partials.
+const PARTIALS = [[.5, .28, 3.2], [1, .5, 1.7], [1.2, .42, 1.3], [1.5, .12, .8], [2, .62, .8], [2.51, .14, .4], [2.98, .3, .4], [4.03, .17, .25], [5.2, .09, .14]];
+function bellSamples(freq, rate, seconds = 3.2) {
+  const n = Math.floor(rate * seconds), out = new Float32Array(n);
+  for (const [ratio, amp, decay] of PARTIALS) {
+    const w = 2 * Math.PI * freq * ratio / rate, k = Math.exp(-1 / (decay * rate)), w2 = w * 1.0012;
+    if (w > 3) continue;
+    let a = amp * .16;
+    for (let i = 0; i < n; i++) { out[i] += a * (Math.sin(w * i) + .35 * Math.sin(w2 * i)); a *= k; }
+  }
+  const attack = rate * .002, tail = rate * .15;
+  for (let i = 0; i < attack; i++) out[i] *= i / attack;
+  for (let i = 0; i < tail; i++) out[n - 1 - i] *= i / tail;
+  return out;
+}
+const SCALE = [0, 2, 4, 5, 7, 9, 11, 12]; // semitones above the tenor
+const bellFreq = (bell, count) => (count === 6 ? 370 : 311.13) * 2 ** (SCALE[count - bell] / 12);
+
+
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+const ROW = 22, WORDS = { P: 'Plain', B: 'Bob', S: 'Single' };
+const GRID = { 5: [10, 12], 6: [24, 30], 7: [70, 72], 8: [192, 210] };
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const num = x => x.toLocaleString('en-GB');
+
+let method, calling, touch, firstAt, mine = 2, bells = 6;
+let shown = 0;          // rows of the touch marked on the board
+let mode = 'idle';      // idle | ringing | filling
+let taking = false;
+let current = null;     // { i, place } of the last blow heard
+let hits = new Map();   // row index -> error in beats, or null for a missed blow
+let run = null, colours = {};
+
+/* ---------- sound ---------- */
+let ctx; const buffers = new Map();
+function audio() {
+  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+  if (ctx.state !== 'running') ctx.resume();
+  for (let b = 1; b <= bells; b++) {
+    const key = bells + ':' + b; if (buffers.has(key)) continue;
+    const s = bellSamples(bellFreq(b, bells), ctx.sampleRate), buf = ctx.createBuffer(1, s.length, ctx.sampleRate);
+    buf.copyToChannel(s, 0); buffers.set(key, buf);
+  }
+}
+function toll(bell, when, out) {
+  const src = ctx.createBufferSource(), pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+  src.buffer = buffers.get(bells + ':' + bell);
+  if (pan) { pan.pan.value = ((bell - 1) / (bells - 1) - .5) * .9; src.connect(pan).connect(out); } else src.connect(out);
+  src.start(Math.max(when, ctx.currentTime));
+}
+
+/* ---------- time ---------- */
+const beat = () => .5 * (.07 / .5) ** ($('speed').value / 100);
+const rowTime = () => (bells + .5) * beat();
+function duration(s) {
+  if (s < 90) return `${Math.round(s)} seconds`;
+  if (s < 5400) return `${Math.round(s / 60)} minutes`;
+  const m = Math.round(s / 60); return `${Math.floor(m / 60)} h ${m % 60} min`;
+}
+
+/* ---------- ringing ---------- */
+// What is being heard now; it trails the audio clock on slow outputs such as Bluetooth.
+const heard = () => ctx.currentTime - (ctx.outputLatency || 0);
+const rowAt = i => {
+  const r = i > 0 && i <= touch.changes ? touch.rows[i] : touch.rows[0];
+  return method.stage % 2 ? [...r, bells] : r;
+};
+function start() {
+  stop(); audio();
+  const out = ctx.createGain(); out.gain.value = .8;
+  const limiter = ctx.createDynamicsCompressor(); out.connect(limiter).connect(ctx.destination);
+  hits = new Map(); shown = 0; mode = 'ringing';
+  // Two rows of rounds to settle, then the method, then two more rows of rounds.
+  run = { out, limiter, early: new Set(), i: -1, place: 0, next: ctx.currentTime + .7, queue: [], due: [], timer: setInterval(schedule, 25) };
+  current = { i: -1, place: -1 };
+  paintBoard(); refresh(); schedule();
+  if (innerWidth <= 700) document.querySelector(".tower").scrollIntoView({ behavior: still.matches ? "auto" : "smooth" });
+}
+function stop() {
+  if (run) {
+    clearInterval(run.timer); const { out, limiter } = run;
+    out.gain.setTargetAtTime(0, ctx.currentTime, .25); setTimeout(() => { out.disconnect(); limiter.disconnect(); }, 2000); run = null;
+  }
+  mode = 'idle'; current = null; ropes.forEach(r => { r.at = null; r.up = false; });
+}
+function halt(lead = '') {
+  const words = mode === 'ringing' && taking && hits.size ? lead + score(run.ms || []) : '';
+  stop(); shown = touch.changes; paintBoard(); refresh(); if (words) say(words);
+}
+function schedule() {
+  const ahead = document.hidden ? 1.6 : .35;
+  while (run && run.next < ctx.currentTime + ahead) {
+    const { i, place } = run;
+    if (i > touch.changes + 2) return;
+    const hand = Math.abs(i % 2) === 1;
+    if (place === 0 && hand) run.next += beat();
+    const bell = rowAt(i)[place], ev = { t: run.next, i, place, bell, hand, own: taking && bell === mine };
+    run.queue.push(ev);
+    if (ev.own) { if (!run.early.has(i)) run.due.push({ ...ev, beat: beat(), reach: rowTime() / 2 }); } else toll(bell, ev.t, run.out);
+    run.next += beat();
+    if (++run.place === bells) { run.place = 0; run.i++; }
+  }
+}
+// The next own blow the scheduler has not reached yet, for strikes that come very early.
+function upcoming() {
+  let { i, place, next } = run;
+  for (let k = 0; k < 2 * bells && i <= touch.changes + 2; k++) {
+    if (place === 0 && Math.abs(i % 2) === 1) next += beat();
+    if (rowAt(i)[place] === mine && !run.early.has(i)) return { t: next, i, hand: Math.abs(i % 2) === 1, beat: beat(), reach: rowTime() / 2, early: true };
+    next += beat();
+    if (++place === bells) { place = 0; i++; }
+  }
+  return null;
+}
+function strike() {
+  const now = heard();
+  let best = null;
+  for (const d of [...run.due, upcoming()]) if (d && !d.done && Math.abs(d.t - now) < d.reach && (!best || Math.abs(d.t - now) < Math.abs(best.t - now))) best = d;
+  toll(mine, ctx.currentTime, run.out);
+  if (!best) return;
+  best.done = true; if (best.early) run.early.add(best.i);
+  hits.set(best.i, (now - best.t) / best.beat);
+  pull(mine, best.hand, now); run.ms = run.ms || []; run.ms.push((now - best.t) * 1000);
+  say();
+}
+
+/* ---------- ropes ---------- */
+let ropes = [];
+const pull = (bell, hand, t) => { const r = ropes[bell - 1]; r.at = t; r.up = hand; };
+const ease = u => u * u * (3 - 2 * u);
+function ropeY(r, now) {
+  const rest = up => (up ? -205 : 0);
+  if (r.at === null) return rest(r.up);
+  const u = (now - r.at) / Math.max(.25, Math.min(1.1, rowTime() * .8));
+  if (u >= 1 || still.matches) return rest(r.up);
+  if (u < 0) return rest(!r.up);
+  const from = rest(!r.up), low = r.up ? 55 : 35;
+  return u < .3 ? from + (low - from) * ease(u / .3) : low + (rest(r.up) - low) * ease((u - .3) / .7);
+}
+function buildRopes() {
+  $('ropes').replaceChildren(); $('bells').replaceChildren(); ropes = [];
+  for (let b = 1; b <= bells; b++) {
+    const btn = el('button', { className: 'rope' });
+    const line = el('div', { className: 'pull' }); line.append(el('div', { className: 'sally' }));
+    btn.append(line, el('b', { textContent: b }));
+    const tap = () => {
+      if (mode === 'ringing' && taking) { if (b === mine) strike(); return; }
+      if (mode === 'idle') { audio(); toll(b, ctx.currentTime, ctx.destination); }
+      if (b !== mine) follow(b);
+    };
+    // Striking has to be instant; otherwise wait for a click, so that scrolling a phone over the ropes rings nothing.
+    const live = () => mode === 'ringing' && taking;
+    let struck = false;
+    btn.addEventListener('pointerdown', e => { struck = live(); if (struck && e.button === 0) tap(); });
+    btn.addEventListener('click', e => { if (e.detail === 0 || !(struck || live())) tap(); struck = false; });
+    $('ropes').append(btn); ropes.push({ btn, line, at: null, up: false });
+    const pick = el('button', { textContent: b }); pick.setAttribute('aria-label', `Bell ${b}`);
+    pick.onclick = () => { if (b !== mine && !(mode === 'ringing' && taking)) follow(b); };
+    $('bells').append(pick);
+  }
+}
+function follow(b) {
+  mine = b;
+  ropes.forEach((r, i) => {
+    r.btn.className = 'rope' + (i + 1 === mine ? ' mine' : i === 0 ? ' treble' : '');
+    r.btn.setAttribute('aria-label', `Rope ${i + 1}${i + 1 === mine ? ', yours' : ''}`);
+    $('bells').children[i].setAttribute('aria-pressed', i + 1 === mine);
+  });
+  hits = new Map(); say(); drawSheet();
+}
+
+/* ---------- sheet ---------- */
+const scroller = $('scroller'), line = $('line');
+function fit(canvas, w, h) {
+  const d = window.devicePixelRatio || 1, W = Math.round(w * d), H = Math.round(h * d);
+  if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; }
+  const g = canvas.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return g;
+}
+const sheetY = i => 26 + i * ROW;
+function drawSheet() {
+  if (!touch) return;
+  const w = scroller.clientWidth, h = scroller.clientHeight, g = fit(line, w, h), top = scroller.scrollTop;
+  const col = Math.min(32, (w - 116) / bells), x0 = 52, X = p => x0 + (p + .5) * col, Y = i => sheetY(i) - top;
+  const a = Math.max(0, Math.floor((top - 26) / ROW) - 1), z = Math.min(touch.changes, Math.ceil((top + h - 26) / ROW) + 1);
+  g.clearRect(0, 0, w, h); g.textBaseline = 'middle'; g.font = '16px "Gill Sans","Gill Sans MT",Optima,sans-serif';
+  if (current && current.i >= 0 && current.i <= touch.changes) {
+    g.fillStyle = colours.empty; g.fillRect(0, Y(current.i) - ROW / 2, w, ROW);
+  }
+  for (const m of touch.marks) {
+    if (m.at < a - 40 || m.at > z) continue;
+    if (m.type === 'lead') {
+      g.fillStyle = colours.rule; g.fillRect(x0 - 6, Math.round(Y(m.at) + ROW / 2), bells * col + 12, 1);
+      g.fillStyle = colours.soft; g.textAlign = 'right'; g.fillText(m.at, x0 - 12, Y(m.at));
+    } else { g.fillStyle = colours.ink; g.textAlign = 'left'; g.fillText(WORDS[m.type], x0 + bells * col + 10, Y(m.at)); }
+  }
+  g.textAlign = 'center';
+  for (let i = a; i <= z; i++) {
+    const row = rowAt(i), again = i > 0 && firstAt[touch.ranks[i]] !== i;
+    g.fillStyle = again ? colours.red : colours.soft;
+    if (again) g.fillRect(x0 - 4, Y(i) - 1, 3, 3);
+    row.forEach((b, p) => { if (b !== mine && b !== 1) g.fillText(b, X(p), Y(i) + 1); });
+  }
+  const trace = (b, colour, width) => {
+    g.beginPath(); g.strokeStyle = colour; g.lineWidth = width; g.lineJoin = 'round';
+    for (let i = a; i <= z; i++) { const x = X(rowAt(i).indexOf(b)); i === a ? g.moveTo(x, Y(i)) : g.lineTo(x, Y(i)); }
+    g.stroke();
+  };
+  if (mine !== 1) trace(1, colours.red, 1.75);
+  trace(mine, colours.blue, 3);
+  if (current && current.i >= 0 && current.i <= touch.changes && current.place >= 0) {
+    g.strokeStyle = colours.ink; g.lineWidth = 1.5; g.beginPath(); g.arc(X(current.place), Y(current.i), 9, 0, 7); g.stroke();
+  }
+  for (const [i, err] of hits) {
+    if (i < a || i > z) continue;
+    const x = X(rowAt(i).indexOf(mine) + (err === null ? 0 : err));
+    g.beginPath(); g.arc(x, Y(i), 4.5, 0, 7); g.lineWidth = 2;
+    if (err === null) { g.fillStyle = colours.sheet; g.fill(); g.strokeStyle = colours.red; g.stroke(); }
+    else { g.fillStyle = colours.ink; g.fill(); }
+  }
+}
+scroller.addEventListener('scroll', () => { if (mode === 'idle') drawSheet(); });
+const scrollToRow = i => { scroller.scrollTop = sheetY(i) - scroller.clientHeight * .4; };
+
+/* ---------- board ---------- */
+const cells = $('cells'); let size = 1;
+function mix(a, b, t) { return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t))})`; }
+const hex = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16));
+function cell(g, r, colour) {
+  const cols = GRID[method.stage][0], gap = size > 5 ? Math.max(1, Math.round(size * .1)) : 0;
+  g.fillStyle = colour; g.fillRect((r % cols) * size, Math.floor(r / cols) * size, size - gap, size - gap);
+}
+function mark(g, i) { const r = touch.ranks[i]; cell(g, r, firstAt[r] === i ? mix(colours.lo, colours.hi, i / touch.changes) : colours.red); }
+function paintBoard() {
+  const [cols, rows] = GRID[method.stage], d = window.devicePixelRatio || 1;
+  const room = cells.parentElement.clientWidth, w = Math.min(room, 520);
+  size = Math.max(1, Math.floor(w * d / cols));
+  cells.width = cols * size; cells.height = rows * size; cells.style.width = cells.width / d + 'px';
+  showSpot();
+  const g = cells.getContext('2d');
+  if (size > 5) for (let r = 0; r < cols * rows; r++) cell(g, r, colours.empty);
+  else { g.fillStyle = colours.empty; g.fillRect(0, 0, cells.width, cells.height); }
+  for (let i = 1; i <= shown; i++) mark(g, i);
+  tally();
+}
+function advance(to) {
+  const g = cells.getContext('2d');
+  to = Math.min(to, touch.changes);
+  while (shown < to) mark(g, ++shown);
+  tally();
+}
+function tally() {
+  let distinct = shown;
+  if (touch.repeats) { distinct = 0; for (let i = 1; i <= shown; i++) if (firstAt[touch.ranks[i]] === i) distinct++; }
+  $('count').textContent = `${num(distinct)} of ${num(touch.extent)}`;
+  cells.setAttribute('aria-label', `Board of ${num(touch.extent)} possible rows, ${num(distinct)} rung. Arrow keys look up a row, Enter finds it on the sheet.`);
+}
+function probe(e, jump) {
+  const b = cells.getBoundingClientRect(), [cols, rows] = GRID[method.stage];
+  const c = Math.floor((e.clientX - b.left) / b.width * cols), r = Math.floor((e.clientY - b.top) / b.height * rows);
+  if (c < 0 || r < 0 || c >= cols || r >= rows) return;
+  look(r * cols + c, jump);
+}
+function look(k, jump) {
+  const at = firstAt[k];
+  $('hover').textContent = `${unrank(k, method.stage).join('')} ${at < 0 ? 'is not in this touch' : `is row ${num(at)}`}`;
+  if (jump && at >= 0 && mode === 'idle') scrollToRow(at);
+}
+let spot = 0;
+function showSpot() {
+  const [cols] = GRID[method.stage], d = window.devicePixelRatio || 1, s = size / d, c = $('spot');
+  c.hidden = document.activeElement !== cells || !cells.matches(':focus-visible');
+  c.style.cssText = `width:${s}px;height:${s}px;transform:translate(${(spot % cols) * s}px,${Math.floor(spot / cols) * s}px)`;
+}
+cells.addEventListener('focus', () => { $('hover').setAttribute('aria-live', 'polite'); spot = Math.min(spot, touch.extent - 1); showSpot(); if (!$('spot').hidden) look(spot); });
+cells.addEventListener('blur', () => { $('hover').setAttribute('aria-live', 'off'); $('hover').textContent = ''; showSpot(); });
+cells.addEventListener('keydown', e => {
+  const [cols] = GRID[method.stage], step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[e.key];
+  if (step) { e.preventDefault(); if (spot + step >= 0 && spot + step < touch.extent) spot += step; showSpot(); look(spot); }
+  if (e.key === 'Enter') look(spot, true);
+});
+cells.addEventListener('pointermove', e => probe(e));
+cells.addEventListener('pointerleave', () => { $('hover').textContent = ''; });
+cells.addEventListener('click', e => probe(e, true));
+
+/* ---------- words ---------- */
+function score(ms) {
+  const missed = [...hits.values()].filter(x => x === null).length, blows = n => `${num(n)} ${n === 1 ? 'blow' : 'blows'}`;
+  if (!ms.length) return `${blows(missed)} missed.`;
+  return `Average error ${Math.round(ms.reduce((a, b) => a + Math.abs(b), 0) / ms.length)} ms over ${blows(ms.length)}, ${missed ? num(missed) : 'none'} missed.`;
+}
+function say(text) {
+  // Per-blow feedback would talk over the bells in a screen reader.
+  $('status').setAttribute('aria-live', mode === 'ringing' && taking && hits.size && !text ? 'off' : 'polite');
+  if (text) { $('status').textContent = text; return; }
+  let s;
+  if (mode === 'ringing' && taking) {
+    const ms = run.ms || [], last = ms[ms.length - 1];
+    s = hits.size
+      ? (ms.length ? `${Math.abs(Math.round(last))} ms ${last < 0 ? 'early' : 'late'}. ` : '') + score(ms)
+      : `You have rope ${mine}. Press Space or tap your rope each time the blue line's turn comes. Esc stops.`;
+  } else if (mode === 'ringing') s = `Ringing. The whole touch lasts ${duration(touch.changes * rowTime())} at this speed.`;
+  else if (mode === 'filling') s = 'Running through the touch in silence.';
+  else s = taking ? `Press Ring, then strike bell ${mine} yourself with Space or a tap.` : `${num(touch.changes)} rows, ${duration(touch.changes * rowTime())} at this speed.`;
+  if ($('status').textContent !== s) $('status').textContent = s;
+}
+function showSpeed() {
+  const s = `${Math.round(60 / rowTime())} rows a minute`; $('speedOut').textContent = s; $('speed').setAttribute('aria-valuetext', s);
+}
+function refresh() {
+  $('play').textContent = mode === 'ringing' ? 'Stop' : 'Ring';
+  $('fill').textContent = mode === 'filling' ? 'Stop filling' : 'Fill the board';
+  $('take').disabled = mode === 'ringing';
+  $('take').setAttribute('aria-pressed', taking);
+  showSpeed(); say(); drawSheet(); highlight(-1);
+}
+function prove() {
+  const t = touch, p = $('proof'); p.className = t.true ? '' : 'false';
+  if (!t.true) p.textContent = `False. Row ${num(t.first.at)} (${t.first.row.join('')}) was already rung at row ${num(t.first.earlier)}. In all, ${num(t.repeats)} ${t.repeats === 1 ? 'row is a repeat' : 'rows are repeats'}.`;
+  else if (t.changes === t.extent) p.textContent = `True, and complete: all ${num(t.extent)} rows, each exactly once, ending in rounds.`;
+  else p.textContent = `True. ${num(t.changes)} rows and back to rounds, with none repeated.`;
+}
+
+/* ---------- calling ---------- */
+// Whether the ringing gets as far as the i-th call before rounds comes back.
+const reached = i => Math.floor(i / method.slots.length) * method.lead.length + method.slots[i % method.slots.length] < touch.changes;
+function drawCalls() {
+  const six = method.slots.length > 1;
+  $('calls').replaceChildren(...calling.map((c, i) => {
+    const b = el('button', { textContent: c === 'P' ? '–' : c, className: c });
+    b.setAttribute('aria-label', `${six ? 'Six' : 'Lead'} ${i + 1}: ${WORDS[c]}`);
+    b.onclick = () => {
+      const opts = ['P', ...Object.keys(method.calls)];
+      calling[i] = opts[(opts.indexOf(c) + 1) % opts.length]; load(); $('calls').children[i].focus();
+    };
+    if (!reached(i)) b.classList.add('unrung');
+    return b;
+  }));
+  const leads = calling.length * method.lead.length / method.slots.length, parts = touch.changes / leads;
+  const unit = six ? 'six' : 'lead', many = six ? 'sixes' : 'leads';
+  const size = `${calling.length} ${calling.length === 1 ? unit : many}`, idle = calling.filter((_, i) => !reached(i)).length;
+  const per = method.lead.length / method.slots.length, whole = touch.changes % per === 0, n = Math.ceil(touch.changes / per);
+  const story = parts < 1
+    ? `${size}, but rounds comes back ${whole ? `after ${n}` : `partway through ${unit} ${n}`}${idle ? `, so ${idle} ${idle === 1 ? 'call is' : 'calls are'} never reached` : ''}.`
+    : parts === 1 ? `${size}, rung once, and rounds comes back.`
+    : Number.isInteger(parts) ? `${size}, rung ${parts} times over before rounds comes back.`
+    : `${size}, repeated until rounds comes back partway through round ${Math.ceil(parts)}.`;
+  $('callhelp').textContent = `${story} Tap a ${unit} to change its call.`
+    + (EXTENTS[method.name] ? '' : ` The board holds ${num(fact(method.stage))} rows; I have no composition that fills it.`);
+  $('less').textContent = `− ${unit}`; $('more').textContent = `+ ${unit}`;
+  $('less').setAttribute('aria-label', `Remove the last ${unit}`); $('more').setAttribute('aria-label', `Add a plain ${unit}`);
+  $('less').disabled = calling.length < 2; $('more').disabled = calling.length >= 120;
+  $('whole').hidden = !EXTENTS[method.name];
+}
+let lit = -1;
+function highlight(k) {
+  if (k === lit && k >= 0) return;
+  const kids = $('calls').children; if (kids[lit]) kids[lit].classList.remove('now');
+  lit = k; if (!kids[k]) return;
+  kids[k].classList.add('now');
+  const box = $('calls'), y = kids[k].offsetTop - box.offsetTop;
+  if (y < box.scrollTop || y + kids[k].offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = y - 6;
+}
+function callAt(i) {
+  const L = method.lead.length, lead = Math.floor(Math.max(0, i - 1) / L), within = Math.max(0, i - 1) % L;
+  let s = method.slots.findIndex(x => within <= x); if (s < 0) s = method.slots.length;
+  return (lead * method.slots.length + s) % calling.length;
+}
+
+function load() {
+  stop();
+  touch = ring(method, calling.join(''));
+  firstAt = new Int32Array(touch.extent).fill(-1);
+  for (let i = 1; i <= touch.changes; i++) if (firstAt[touch.ranks[i]] < 0) firstAt[touch.ranks[i]] = i;
+  shown = touch.changes; hits = new Map();
+  $('spacer').style.height = sheetY(touch.changes) + 26 + 'px'; $('hover').textContent = '';
+  drawCalls(); prove(); paintBoard(); refresh();
+}
+function choose(m, c) {
+  const was = bells; method = m; calling = [...c]; bells = m.stage + m.stage % 2;
+  stop(); $('record').textContent = RECORDS[m.name];
+  if (!ropes.length || was !== bells) { buildRopes(); }
+  touch = null; scroller.scrollTop = 0; load(); follow(Math.min(mine, bells));
+}
+
+/* ---------- frame ---------- */
+let fillFrom = 0;
+function frame(ts) {
+  if (mode === 'ringing') {
+    const now = heard(); // keep the picture with the sound
+    while (run.queue.length && run.queue[0].t - .12 <= now) {
+      const e = run.queue[0];
+      if (!e.pulled && !e.own) { pull(e.bell, e.hand, e.t - .12); e.pulled = true; }
+      if (e.t > now) break;
+      run.queue.shift(); current = { i: e.i, place: e.place };
+      if (e.i > 0) { advance(e.place === bells - 1 ? e.i : e.i - 1); highlight(e.i <= touch.changes ? callAt(e.i) : -1); }
+      if (e.i === touch.changes + 2 && e.place === bells - 1) { run.ending = now + 1.5; }
+    }
+    // Pulls start slightly before the sound, so look a little past the head of the queue.
+    for (const e of run.queue) { if (e.t - .12 > now) break; if (!e.pulled && !e.own) { pull(e.bell, e.hand, e.t - .12); e.pulled = true; } }
+    let missed = false;
+    run.due = run.due.filter(d => {
+      if (!d.done && now - d.t > d.reach) { hits.set(d.i, null); pull(mine, d.hand, now); missed = true; return false; }
+      return !d.done;
+    });
+    if (missed) say();
+    const target = sheetY(Math.max(0, current.i)) - scroller.clientHeight * .4;
+    scroller.scrollTop += still.matches || Math.abs(target - scroller.scrollTop) > 900 ? target - scroller.scrollTop : (target - scroller.scrollTop) * .12;
+    drawSheet();
+    if (run.ending && now > run.ending && !run.due.length) halt("That's all. ");
+    for (const r of ropes) r.line.style.transform = `translateY(${ropeY(r, now).toFixed(1)}px)`;
+  } else {
+    for (const r of ropes) r.line.style.transform = '';
+    if (mode === 'filling') {
+      const secs = still.matches ? .01 : Math.min(9, 2 + touch.changes / 160), u = (ts - fillFrom) / 1000 / secs;
+      const i = Math.max(1, Math.min(touch.changes, Math.round(u * touch.changes)));
+      advance(i); current = { i, place: -1 }; scrollToRow(i); highlight(callAt(i)); drawSheet();
+      if (u >= 1) halt();
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- wiring ---------- */
+const STAGES = { 5: 'Doubles, five bells and a cover', 6: 'Minor, six bells', 7: 'Triples, seven bells and a cover', 8: 'Major, eight bells' };
+for (const n of [5, 6, 7, 8]) {
+  const g = el('optgroup', { label: STAGES[n] });
+  METHODS.forEach((m, i) => { if (m.stage === n) g.append(el('option', { value: i, textContent: m.name })); });
+  $('method').append(g);
+}
+$('method').onchange = e => choose(METHODS[e.target.value], 'P');
+$('play').onclick = () => { if (mode === 'ringing') halt(); else start(); };
+$('take').onclick = () => { taking = !taking; hits = new Map(); refresh(); };
+$('fill').onclick = () => {
+  if (mode === 'filling') return halt();
+  stop(); mode = 'filling'; shown = 0; hits = new Map(); fillFrom = performance.now(); paintBoard(); refresh();
+};
+$('speed').oninput = () => { showSpeed(); if (!hits.size && !(mode === 'ringing' && taking)) say(); };
+$('less').onclick = () => { calling.pop(); load(); if ($('less').disabled) $('more').focus(); };
+$('more').onclick = () => { calling.push('P'); load(); if ($('more').disabled) $('less').focus(); };
+$('plain').onclick = () => { calling = ['P']; load(); };
+$('whole').onclick = () => { calling = [...EXTENTS[method.name]]; load(); };
+$('compose').onclick = () => {
+  if (mode !== 'idle') halt();
+  say('Composing.');
+  setTimeout(() => {
+    const found = compose(method, { now: () => performance.now() });
+    if (!found) return say('Nothing true turned up this time. Try again.');
+    calling = [...found.calling]; load();
+    say(`Found a true touch of ${num(found.changes)} rows, ${duration(found.changes * rowTime())} at this speed.`);
+  }, 30);
+};
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && mode !== 'idle') halt();
+  if (e.code === 'Space' && mode === 'ringing' && taking) { e.preventDefault(); if (!e.repeat) strike(); }
+}, true);
+addEventListener('keyup', e => { if (e.code === 'Space' && mode === 'ringing' && taking) e.preventDefault(); }, true);
+
+function theme() {
+  const s = getComputedStyle(document.documentElement), v = k => s.getPropertyValue('--' + k).trim();
+  colours = { sheet: v('sheet'), ink: v('ink'), soft: v('soft'), rule: v('rule'), empty: v('empty'), blue: v('blue'), red: v('red'), lo: hex(v('lo')), hi: hex(v('hi')) };
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { theme(); paintBoard(); drawSheet(); });
+let width = 0;
+new ResizeObserver(() => { if (innerWidth !== width) { width = innerWidth; paintBoard(); drawSheet(); } }).observe(document.body);
+
+theme();
+const first = METHODS.find(m => m.name === 'Plain Bob Minor');
+$('method').value = METHODS.indexOf(first);
+choose(first, EXTENTS[first.name]);
+requestAnimationFrame(frame);
+
+})();</script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+{
+"Stedman Doubles": {
+"stage": 5,
+"pn": "3.1.5.3.1.3,1",
+"lead": 12,
+"head": "53412"
+},
+"Plain Bob Doubles": {
+"stage": 5,
+"pn": "5.1.5.1.5,125",
+"lead": 10,
+"head": "13524"
+},
+"Grandsire Doubles": {
+"stage": 5,
+"pn": "3,1.5.1.5.1",
+"lead": 10,
+"head": "12534"
+},
+"Plain Bob Minor": {
+"stage": 6,
+"pn": "-16-16-16,12",
+"lead": 12,
+"head": "135264"
+},
+"St Clement's College Bob Minor": {
+"stage": 6,
+"pn": "-16-36-36,12",
+"lead": 12,
+"head": "142635"
+},
+"Cambridge Surprise Minor": {
+"stage": 6,
+"pn": "-36-14-12-36-14-56,12",
+"lead": 24,
+"head": "156342"
+},
+"London Surprise Minor": {
+"stage": 6,
+"pn": "36-36.14-12-36.14-14.36,12",
+"lead": 24,
+"head": "142635"
+},
+"Oxford Treble Bob Minor": {
+"stage": 6,
+"pn": "-34-16-12-16-12-16,16",
+"lead": 24,
+"head": "142635"
+},
+"Kent Treble Bob Minor": {
+"stage": 6,
+"pn": "34-34.16-12-16-12-16,16",
+"lead": 24,
+"head": "142635"
+},
+"Stedman Triples": {
+"stage": 7,
+"pn": "3.1.7.3.1.3,1",
+"lead": 12,
+"head": "6347251"
+},
+"Plain Bob Triples": {
+"stage": 7,
+"pn": "7.1.7.1.7.1.7,127",
+"lead": 14,
+"head": "1352746"
+},
+"Grandsire Triples": {
+"stage": 7,
+"pn": "3,1.7.1.7.1.7.1",
+"lead": 14,
+"head": "1253746"
+},
+"Double Norwich Court Bob Major": {
+"stage": 8,
+"pn": "-14-36-58-18,18",
+"lead": 16,
+"head": "18674523"
+},
+"Plain Bob Major": {
+"stage": 8,
+"pn": "-18-18-18-18,12",
+"lead": 16,
+"head": "13527486"
+},
+"Cambridge Surprise Major": {
+"stage": 8,
+"pn": "-38-14-1258-36-14-58-16-78,12",
+"lead": 32,
+"head": "15738264"
+},
+"Bristol Surprise Major": {
+"stage": 8,
+"pn": "-58-14.58-58.36.14-14.58-14-18,18",
+"lead": 32,
+"head": "14263857"
+},
+"Kent Treble Bob Major": {
+"stage": 8,
+"pn": "34-34.18-12-18-12-18-12-18,18",
+"lead": 32,
+"head": "14263857"
+}
+}

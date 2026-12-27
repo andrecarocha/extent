@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extent: a ringing room</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<header>
+  <h1>Extent</h1>
+  <p>Six bells can be rung in 720 orders. Change ringers try to get through them without ever repeating one, from memory.</p>
+</header>
+
+<main>
+  <section class="controls" aria-label="What to ring">
+    <label class="field"><span>Method</span><select id="method"></select></label>
+    <p id="record"></p>
+    <div class="field"><span id="bellLabel">Blue line follows</span><div id="bells" class="seg" role="group" aria-labelledby="bellLabel"></div></div>
+    <label class="field"><span>Speed <output id="speedOut"></output></span><input id="speed" type="range" min="0" max="100" value="38"></label>
+  </section>
+
+  <section class="tower" aria-label="Ropes">
+    <div id="ropes"></div>
+    <div class="actions">
+      <button id="play" class="primary">Ring</button>
+      <button id="take" aria-pressed="false">Take a rope</button>
+      <button id="fill">Fill the board</button>
+      <p id="status" role="status"></p>
+    </div>
+  </section>
+
+  <section class="sheet" aria-label="The method, row by row">
+    <div id="scroller" tabindex="0" role="group" aria-label="Rows, scrollable"><div id="spacer"><canvas id="line"></canvas></div></div>
+  </section>
+
+  <section class="board" aria-label="Every possible row">
+    <div class="boardhead"><strong id="count"></strong><span id="hover"></span></div>
+    <div class="cellbox"><canvas id="cells" tabindex="0" role="application"></canvas><i id="spot" hidden></i></div>
+    <p id="proof"></p>
+  </section>
+
+  <section class="calling" aria-label="Calling">
+    <div class="callhead">
+      <h2>Calling</h2>
+      <p id="callhelp"></p>
+    </div>
+    <div id="calls"></div>
+    <div class="callactions">
+      <button id="less" aria-label="Remove the last lead">− lead</button>
+      <button id="more" aria-label="Add a plain lead">+ lead</button>
+      <button id="plain">Plain course</button>
+      <button id="compose">Compose one for me</button>
+      <button id="whole">The whole extent</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div><h2>Reading the sheet</h2><p>Each line is one row: every bell sounds once, left to right. Between rows a bell may stay put or swap with a neighbour, because half a tonne of swinging bronze can only be hurried or held a little. The red line is the treble. The blue line is what a ringer memorises.</p></div>
+  <div><h2>Truth</h2><p>Repeat a row and the ringing is false, however well it sounded. The board has one square per possible row, in dictionary order, and fills in as rows are rung, early ones and late ones in different shades. A full board with no red is an extent.</p></div>
+  <div><h2>Calls</h2><p>Left alone, a method comes back to rounds long before the board is full. The conductor shouts “Bob” or “Single” to divert a few bells, usually at the end of a lead. A composition is just where the shouts go.</p></div>
+  <p class="src">Methods, notation and first-peal records: Central Council of Church Bell Ringers method library, 22 December 2026.</p>
+</footer>
+<script>/*JS*/</script>
+</body>
+</html>
