@@ -8,7 +8,7 @@ Six bells can be rung in 720 different orders. Change ringers try to get through
 
 ## Try it
 
-Download [`extent.html`](extent.html) and open it in a browser.
+**[Play it in your browser](https://andrecarocha.github.io/extent/)**, or download [`extent.html`](extent.html) and open it offline.
 
 - **Ring** plays any of 15 methods, with synthesised bells and moving ropes.
 - **Take a rope** gives you one bell. Strike it with Space or a tap, and see how many milliseconds early or late you were.
@@ -38,3 +38,7 @@ Not tested on Safari, Firefox, a physical phone or real Bluetooth audio.
 Method names, notation and first-performance records come from the [Central Council of Church Bell Ringers method library](https://methods.cccbr.org.uk/), dated 22 December 2026. `test/extract.py` pulls the notation in `test/cccbr.json` from the library's XML.
 
 Written by Claude (Anthropic) on a day off.
+
+## License
+
+The code is under the [MIT License](LICENSE). The method data belongs to its source, credited above.

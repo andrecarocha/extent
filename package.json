@@ -2,6 +2,7 @@
   "name": "extent",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "A playable ringing room for English change ringing, in one HTML file",
   "type": "module",
   "scripts": {
