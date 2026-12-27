@@ -19,7 +19,7 @@ Download [`extent.html`](extent.html) and open it in a browser.
 
 `test/find-extents.js` searches for callings that ring every possible row once. It found one for 10 of the 15 methods, including 5,040 changes of Plain Bob Triples and of Grandsire Triples. The search looks for multi-part compositions: it fixes a part end, then looks for a path through the rows that remain once the parts are treated as equivalent. The engine tests prove each result again, row by row.
 
-It found none for Stedman Triples or Plain Bob Major in short runs. That doesn't mean none exist. The other eight-bell methods weren't tried.
+The search is random, so results differ between runs, and Triples may need a longer limit or several tries. It found none for Stedman Triples or Plain Bob Major in short runs. That doesn't mean none exist. Eight-bell methods are only searched when named, and the other three weren't tried.
 
 ## Development
 

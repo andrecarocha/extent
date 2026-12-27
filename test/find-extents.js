@@ -44,4 +44,4 @@ function search(m, ms) {
   }
   return { fail: tries };
 }
-for (const m of METHODS) if (m.stage < 8 && (!only || m.name.includes(only))) console.log(m.name, JSON.stringify(search(m, budget)));
+for (const m of METHODS) if (only ? m.name.includes(only) : m.stage < 8) console.log(m.name, JSON.stringify(search(m, budget)));
